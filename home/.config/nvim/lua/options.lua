@@ -5,10 +5,9 @@
 local o = vim.o
 
 -- --- 行號 -----------------------------------------------------------
--- relativenumber：游標上下各行標示相對行數，例如往下三行可直接看出並按 3j。
---   同時開啟 number，目前行仍顯示絕對行號。
+-- 每行都顯示絕對行號；不開 relativenumber。臨時切換相對行號：:set rnu!
 o.number = true
-o.relativenumber = true
+o.relativenumber = false
 
 -- --- 復原 -----------------------------------------------------------
 -- undofile：將復原歷史寫入 nvim-data\undo\，關閉檔案後重新開啟仍可按 u 復原。

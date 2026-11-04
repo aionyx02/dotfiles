@@ -114,6 +114,21 @@ function y {
 Set-Alias yazi y
 
 # =====================================================================
+# drag：把檔案拖到 Chrome 上傳區等其他程式（說明見 drag.ps1；yazi 中按 F6 列出整個目錄）
+# =====================================================================
+# 另開隱藏的 pwsh 執行，終端機不必等視窗關閉。
+# 以 -EncodedCommand 傳遞路徑，含空白、中文、單引號的檔名都不會被拆開。
+function drag {
+    $paths = @($args | ForEach-Object { Resolve-Path $_ -ErrorAction SilentlyContinue } |
+        ForEach-Object { "'" + ($_.ProviderPath -replace "'", "''") + "'" })
+    if ($paths.Count -eq 0) { Write-Warning 'drag：沒有可拖曳的檔案'; return }
+    $script = Join-Path $PSScriptRoot 'drag.ps1'
+    $cmd = "& '$($script -replace "'", "''")' $($paths -join ' ')"
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+    Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', $enc
+}
+
+# =====================================================================
 # Snippets
 # =====================================================================
 # sn：fzf 挑 snippet、Enter 複製。工具在獨立 repo，內容存本地不上傳。說明見該 repo 的 README。

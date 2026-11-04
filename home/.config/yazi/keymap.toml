@@ -350,7 +350,8 @@ desc = "關閉分頁（最後一個分頁則離開 yazi）"
 #    不綁定 <C-c>、<C-x>、<C-v>、<S-Delete> 的原因見檔案開頭的說明。
 #    <C-a> 預設即為全選，與 Windows 一致，不需修改。
 #
-#  功能鍵依序排列：F2 重新命名、F3 在目前目錄搜尋、F4 全機搜尋、F5 重新整理。
+#  功能鍵依序排列：F2 重新命名、F3 在目前目錄搜尋、F4 全機搜尋、F5 重新整理、
+#    F6 拖曳到其他程式。
 # =====================================================================
 
 # --- 導航 -------------------------------------------------------------
@@ -407,3 +408,12 @@ desc = "全機搜檔名（Everything，即時）"
 on   = "<F5>"
 run  = "refresh"
 desc = "重新整理"
+
+# F6：跳出拖曳視窗，列出目前目錄的全部檔案，拖到 Chrome 上傳區等程式。
+#   拖視窗標題列＝全部，在視窗裡選取後拖＝部分。腳本與原理見 ~/.config/powershell/drag.ps1。
+#   shell 的工作目錄就是 yazi 目前所在目錄，因此傳 -Dir . 即可。
+#   orphan：視窗獨立於 yazi，拖曳時 yazi 仍可操作；-WindowStyle Hidden 避免閃出主控台。
+[[mgr.prepend_keymap]]
+on   = "<F6>"
+run  = 'shell --orphan -- pwsh -NoProfile -WindowStyle Hidden -File "%USERPROFILE%\.config\powershell\drag.ps1" -Dir .'
+desc = "拖曳到其他程式（Chrome 上傳等）"

@@ -164,7 +164,9 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
   end
   local proc = process_name(tab.active_pane.foreground_process_name)
   local icon = process_icons[proc] or wezterm.nerdfonts.md_console_line
-  local title = (tab.active_pane.title or ''):gsub('%.exe$', '')
+  -- pwsh 等程式未自行設定標題時，ConPTY 以完整執行檔路徑當標題（C:\Program Files\...），
+  --   只保留最後一段檔名，分頁上不顯示資料夾路徑。
+  local title = (tab.active_pane.title or ''):gsub('^.*[/\\]', ''):gsub('%.exe$', '')
   if WSL_PROCS[proc] then
     icon = ''
     title = 'Ubuntu'
@@ -183,7 +185,7 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
 end)
 
 --------------------------------------------------------------------
--- 6b. 狀態列：系統、工作區、目前目錄、時間、電量
+-- 6b. 狀態列：系統、時間、電量（不顯示工作區與目前目錄）
 --------------------------------------------------------------------
 wezterm.on('update-status', function(window, pane)
   local status_proc = process_name(pane:get_foreground_process_name())
@@ -195,15 +197,9 @@ wezterm.on('update-status', function(window, pane)
   end
   window:set_left_status(wezterm.format {
     { Foreground = { Color = M.blue } },
-    { Text = '  ' .. system_icon .. '  ' .. system_name .. '  ·  ' .. window:active_workspace() .. '  ' },
+    { Text = '  ' .. system_icon .. '  ' .. system_name .. '  ' },
   })
 
-  local cwd = ''
-  local uri = pane:get_current_working_dir()
-  if uri then
-    cwd = type(uri) == 'userdata' and (uri.file_path or '') or tostring(uri):gsub('^file://[^/]*', '')
-    cwd = cwd:gsub('[/\\]$', ''):gsub('.*[/\\]', '')
-  end
   local time = wezterm.strftime '%m/%d %H:%M'
   local bat = ''
   for _, b in ipairs(wezterm.battery_info()) do
@@ -212,10 +208,6 @@ wezterm.on('update-status', function(window, pane)
   end
 
   local cells = {}
-  if cwd ~= '' then
-    table.insert(cells, { Foreground = { Color = M.sapphire } })
-    table.insert(cells, { Text = wezterm.nerdfonts.md_folder .. ' ' .. cwd .. '   ' })
-  end
   table.insert(cells, { Foreground = { Color = M.teal } })
   table.insert(cells, { Text = wezterm.nerdfonts.md_clock_outline .. ' ' .. time .. '   ' })
   if bat ~= '' then

@@ -176,7 +176,7 @@ cd D:\Project\dotfiles; .\install.ps1
 | 字型檔本體 | 128 個 ttf、上百 MB；改由 winget 的 `DEVCOM.JetBrainsMonoNerdFont` 安裝 |
 | miniforge3 與 conda 環境 | Python 刻意分兩套：一般與大型專案用 uv（`uv venv` + `uv sync`），機器學習與資料科學用 miniforge 的 conda 環境（`data-science`、`deep-learning`）。環境內容屬於各專案，不是設定 |
 
-`$PROFILE` 的兩支 bootstrap（`Documents\PowerShell\` 與 `Documents\WindowsPowerShell\`）也不在此管理——它們在 OneDrive 同步範圍內，重灌登入後會自己回來。內容見下方附錄。
+`$PROFILE` 的兩支 bootstrap 不在 `home/` 裡，但**由 `install.ps1` 負責寫入**，見下方附錄。
 
 ---
 
@@ -194,19 +194,19 @@ cd D:\Project\dotfiles; .\install.ps1
 
 ## 附錄：`$PROFILE` bootstrap
 
-不由本 repo 管理（見上）。萬一遺失，這兩支各建一個：
+pwsh 只會從「文件」資料夾讀 `$PROFILE`，這個位置改不了，而「文件」可能被搬走或刪掉（2026-11 曾被拖進桌面後刪除，starship 與 ls 配色因此全部消失）。所以這兩支不用 symlink，而是由 `install.ps1` 的階段 1 直接寫入內容（內容定義在 `$ProfileBootstraps`）：
 
-`Documents\PowerShell\Microsoft.PowerShell_profile.ps1`（pwsh 7）
-```powershell
-# Shared config lives in one place for both PowerShell 5.1 and 7
-$shared = Join-Path $HOME '.config\powershell\profile.ps1'
-if (Test-Path $shared) { . $shared }
-$env:CLAUDE_CONFIG_DIR="$HOME\.config\claude"
-```
+| 檔案 | 內容 |
+|---|---|
+| `文件\PowerShell\Microsoft.PowerShell_profile.ps1`（pwsh 7） | dot-source `~/.config/powershell/profile.ps1`，並設定 `CLAUDE_CONFIG_DIR` |
+| `文件\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`（PS 5.1） | 只 dot-source 共用 profile |
 
-`Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`（PS 5.1）——同上，但**不含**最後一行。
+- 路徑由 `MyDocuments` 取得，「文件」被重新導向時會跟著新位置走
+- 寫成 UTF-8 with BOM；內容與 repo 不同時先備份到 `~/.dotfiles-backup/` 再覆寫
+- `-Verify` 會檢查兩支是否存在、內容是否一致；`文件\PowerShell\profile.ps1`（AllHosts）存在時發出警告
+- 要改內容請改 `install.ps1`，不要直接改這兩支
 
-兩支都要存成 **UTF-8 with BOM**。
+**症狀：開新終端機沒有 starship、資料夾顏色變回預設** → 跑 `.\install.ps1 -Verify`，多半是 bootstrap 不見了，重跑 `.\install.ps1` 補回。
 
 ---
 

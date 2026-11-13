@@ -139,6 +139,27 @@ $snScript = 'D:\Project\snippets\sn.ps1'
 if ([IO.File]::Exists($snScript)) { . $snScript }
 
 # =====================================================================
+# conda（延遲載入）
+# =====================================================================
+# conda init 原本的寫法每次開終端機都會執行 conda.exe hook 並 activate base，約 1.5 秒。
+# 改為第一次輸入 conda 時才載入；載入時不自動 activate base，只執行輸入的指令。
+# ChangePs1 = $False：環境名稱由 starship 的 conda 模組顯示，不讓 conda 包住 prompt。
+# 注意：不要再執行 conda init——它會在「文件」裡另建 profile.ps1，寫回每次啟動都跑的版本
+# （install.ps1 -Verify 會對此發出警告）。
+function conda {
+    $exe = "$HOME\miniforge3\Scripts\conda.exe"
+    if (-not (Test-Path $exe)) { Write-Warning "找不到 $exe"; return }
+    $hook = (& $exe 'shell.powershell' 'hook') | Out-String
+    # hook 在函式內執行：Import-Module 須加 -Global，否則模組離開函式就消失
+    $hook = $hook -replace 'Import-Module ', 'Import-Module -Global ' `
+                  -replace 'ChangePs1 = \$True', 'ChangePs1 = $False' `
+                  -replace "(?m)^conda activate 'base'\s*$", ''
+    Remove-Item Function:\conda
+    Invoke-Expression $hook
+    Invoke-Conda @args
+}
+
+# =====================================================================
 # Get-ChildItem 的資料夾顏色
 # =====================================================================
 # PowerShell 7.2+ 預設資料夾為 `e[44;1m（藍色背景＋粗體），在 Tokyo Night 的淺藍

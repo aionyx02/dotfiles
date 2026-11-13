@@ -62,6 +62,8 @@ cd D:\Project\dotfiles; .\install.ps1
 
 `.config` 已是「透明目錄」，`<tool>` 會自動成為 link 點。
 
+**例外：`$PROFILE` bootstrap 不是 link，而是 `install.ps1` 寫入的檔案。** pwsh 只讀「文件」裡的 `$PROFILE`，而「文件」可能被搬走或刪掉（2026-11 真的發生過，症狀是 starship 和 ls 配色消失），用 link 會跟著一起消失。內容在 `install.ps1` 的 `$ProfileBootstraps`，`-Verify` 會檢查。PowerShell 的設定一律寫進 `home/.config/powershell/profile.ps1`（conda 延遲載入也在那裡），不要在「文件」裡另放 `profile.ps1`，也不要跑 `conda init`。
+
 只有當**新模組的父目錄還住著非 repo 的東西**時，才要在 `install.ps1` 的 `$Transparent` 加一行。目前唯一這種情況是 `.config\claude`（同目錄有 `.credentials.json`、`sessions/`），所以它是檔案層 link，只指名 `CLAUDE.md` / `RTK.md` / `settings.json` / `skills/`。
 
 ## 什麼不收
@@ -77,7 +79,6 @@ cd D:\Project\dotfiles; .\install.ps1
 | `~/.gemini`、`~/.copilot` | 只有 auth type 與 first-launch 旗標，純狀態 |
 | VS Code、Windows Terminal、`Everything.ini` | 幾乎沒設定過／全是視窗位置與索引狀態 |
 | 字型檔本體 | 128 個 ttf、上百 MB。改用 winget 的 `DEVCOM.JetBrainsMonoNerdFont` |
-| `$PROFILE` 的兩支 bootstrap | 在 OneDrive 同步範圍內，重灌登入後自己回來。內容記在根 README 附錄 |
 | 憑證 / session / 快取 | repo 是 **public**。`.gitignore` 有安全網段落 |
 
 **repo 是公開的**——新增任何東西前先問：這會不會洩漏路徑、專案名、或帳號資訊？

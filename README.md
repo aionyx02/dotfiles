@@ -40,6 +40,7 @@ dotfiles/
 │  └─ winget-core.json            重灌時要裝的 25 個套件
 ├─ install.ps1                    部署 / 健檢（連結、PATH、工具）
 ├─ check.ps1                      設定的行為檢查（設定有沒有被退回預設、外掛、預覽）
+├─ clean.ps1                      清理磁碟：只刪確定能重建的暫存、快取與建置產物
 └─ README.md
 ```
 
@@ -123,6 +124,15 @@ git add -A && git commit -m "..." && git push
 | `.ps1` 的 BOM 與 5.1 / 7 語法 | 少了 BOM 只有 5.1 會壞 |
 
 `vim.pack.update()` 或升級 yazi / WezTerm 之後也跑一次。結束碼為失敗項目數，全部通過為 0；`-Quick` 跳過最慢的 nvim + yazi 實測。
+
+### 清理磁碟：`clean.ps1`
+
+```powershell
+.\clean.ps1               # 只列出，約 30 秒（掃描所有內接磁碟）
+.\clean.ps1 -Apply        # 實際刪除
+```
+
+只刪「刪掉後能重建成一模一樣」的東西：超過 7 天沒動的暫存、工具快取（透過各工具自己的清理指令）、著色器快取，以及超過 30 天沒動的專案裡的 `target` / `node_modules` / `.venv` / CMake build。`.venv` 會先用 `uv sync --dry-run` 確認與 `uv.lock` 完全一致，手動 `uv pip install` 過的環境只報告不刪。資料夾先改名再刪，有檔案正在使用就整個略過。模型、Docker、JetBrains、當機傾印等只報告。
 
 ### `install.ps1` 只在三種時候跑
 

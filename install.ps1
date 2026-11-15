@@ -70,6 +70,9 @@ $UserHome = $env:USERPROFILE
 $Transparent = @(
     '.config'
     '.config\claude'
+    # ~/.local/bin 也放 uv、claude 等自動安裝的執行檔，只能逐檔連結
+    '.local'
+    '.local\bin'
     'AppData'
     'AppData\Roaming'
     'AppData\Roaming\Sublime Text'

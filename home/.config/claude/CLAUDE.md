@@ -13,6 +13,7 @@
 5. 除非我明確要求，不提供多個架構選項：選最務實的做法執行，用 1–2 句寫「選 X，因為 Y；代價是 Z」。
 6. 每次回覆的最後一行，放一行粗體：`Current: [已完成] -> Next: [下一個動作]`。
 7. 說明 3 步以上或有分支的流程時，在 code block 內畫 ASCII 流程圖，約 10 行內、寬度 70 字元內，不用 Mermaid。
+8. 終端機回覆不用 LaTeX（`$...$` 會變亂碼），數學式改用 Unicode 純文字。式子複雜（矩陣、分段、多行推導）時，用 Write 把 LaTeX 寫進 scratchpad 的 `.tex`，再執行 `pwsh -NoProfile -File ~/.local/bin/texcat.ps1 -Pane -Path <檔案> </dev/null`，它會在 WezTerm 下方分割出 pane 顯示排版好的圖，我按任意鍵關閉。直接在 Bash 輸出圖片是看不到的；`</dev/null` 不能省，不然會卡住。
 
 ## Git 分支與 worktree
 - 分支在 PR 合併進 main 後才算完成：切到 main、pull，再用 `git branch -d` 刪本地分支，不需另外詢問，遠端分支不動。

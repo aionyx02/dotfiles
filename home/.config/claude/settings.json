@@ -37,6 +37,45 @@
       "Bash(git restore .)",
       "Bash(rtk git restore .)",
       "PowerShell(git restore .)",
+      "Bash(git push * --force)",
+      "Bash(rtk git push * --force)",
+      "PowerShell(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(rtk git push * --force *)",
+      "PowerShell(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(rtk git push * -f)",
+      "PowerShell(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(rtk git push * -f *)",
+      "PowerShell(git push * -f *)",
+      "Bash(git -C * push* --force)",
+      "Bash(rtk git -C * push* --force)",
+      "PowerShell(git -C * push* --force)",
+      "Bash(git -C * push* --force *)",
+      "Bash(rtk git -C * push* --force *)",
+      "PowerShell(git -C * push* --force *)",
+      "Bash(git -C * push* -f)",
+      "Bash(rtk git -C * push* -f)",
+      "PowerShell(git -C * push* -f)",
+      "Bash(git -C * push* -f *)",
+      "Bash(rtk git -C * push* -f *)",
+      "PowerShell(git -C * push* -f *)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(rtk git -C * reset --hard*)",
+      "PowerShell(git -C * reset --hard*)",
+      "Bash(git -C * clean -f*)",
+      "Bash(rtk git -C * clean -f*)",
+      "PowerShell(git -C * clean -f*)",
+      "Bash(git -C * branch -D *)",
+      "Bash(rtk git -C * branch -D *)",
+      "PowerShell(git -C * branch -D *)",
+      "Bash(git -C * checkout .)",
+      "Bash(rtk git -C * checkout .)",
+      "PowerShell(git -C * checkout .)",
+      "Bash(git -C * restore .)",
+      "Bash(rtk git -C * restore .)",
+      "PowerShell(git -C * restore .)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.gnupg/**)",
@@ -50,10 +89,12 @@
     "ask": [
       "Bash(git push:*)",
       "Bash(rtk git push:*)",
-      "PowerShell(git push:*)"
+      "PowerShell(git push:*)",
+      "Bash(git -C * push *)",
+      "Bash(rtk git -C * push *)",
+      "PowerShell(git -C * push *)"
     ]
   },
-  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -74,20 +115,26 @@
     "refreshInterval": 10
   },
   "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": false,
     "lua-lsp@claude-plugins-official": true,
-    "clangd-lsp@claude-plugins-official": true
+    "clangd-lsp@claude-plugins-official": false
   },
   "effortLevel": "xhigh",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": 700000
-    }
-  },
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "preferredNotifChannel": "terminal_bell",
+  "autoCompactEnabled": true,
+  "switchModelsOnFlag": true,
   "agentPushNotifEnabled": true,
-  "switchModelsOnFlag": true
+  "model": "opus",
+  "deniedMcpServers": [
+    {
+      "serverName": "rea"
+    }
+  ],
+  "skillOverrides": {
+    "reverse-engineer-anything": "off"
+  }
 }

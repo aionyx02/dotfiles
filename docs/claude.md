@@ -43,13 +43,17 @@ Claude Code 刻意**不放進 `winget-core.json`**：這台機器上的 `claude`
 
 每條 git 規則都寫了三個變體（`Bash(git …)`、`Bash(rtk git …)`、`PowerShell(git …)`），因為 RTK hook 會把 `git status` 改寫成 `rtk git status`，只擋原形會漏。
 
+規則是從指令開頭比對的，所以另外補了兩種寫法：旗標放在後面（`git push origin main --force`）與 `git -C <路徑> …`。其他全域選項（例如 `git -c …`）和 `git push origin +main` 仍不在涵蓋範圍內。
+
 > 這些 deny 規則會實際擋住 Claude Code 自己的操作。維護這份 repo 時如果撞到「Permission denied」，多半就是踩到這裡——換一個不觸發規則的做法（例如用 `git rm -r` 而不是 `Remove-Item -Recurse`）通常才是更對的工具。
 
 ---
 
 ## skills/
 
-41 個 skill，其中部分是第三方公開作品（`ask-matt`、`setup-matt-pocock-skills` 等）。這些是**全域** skill，每個專案都會載入。
+40 個 skill（不含由外部 repo 接進來的 `setup-review-pipeline`），其中部分是第三方公開作品（`ask-matt`、`setup-matt-pocock-skills` 等）。這些是**全域** skill，每個專案都會載入。
+
+`reverse-engineer-anything` 平時停用：`settings.json` 用 `deniedMcpServers` 擋下 `rea` MCP、用 `skillOverrides` 關掉 skill。要用時把這兩項移除再重開 Claude Code。
 
 ### 本 repo 自己的 skill 不放這裡
 
